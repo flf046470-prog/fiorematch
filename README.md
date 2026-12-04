@@ -38,3 +38,9 @@ Pages, depodaki APK/AAB dosyalarını herkese açık indirilebilir hale getiriyo
    `false` yapılması önerilir.
 
 Bu düzeltmelerden sonra yeni sürümde **versionCode** artırılmalı (ör. `2`).
+
+## Meta Quest sürümü
+
+`quest/` klasöründe Quest (Horizon OS) için ayrı bir Capacitor kabuğu var: hedef API 34, Firebase yok,
+doğrudan `www.fiorematch.com` açılıyor. Kurulum, imzalama ve mağaza adımları: [`quest/META-QUEST-TR.md`](quest/META-QUEST-TR.md).
+İmzalı APK: Actions → "FioreMatch - Meta Quest RELEASE APK".

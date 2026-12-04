@@ -1,0 +1,78 @@
+name: FioreMatch - Meta Quest RELEASE APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "versionCode (each store upload needs a higher number)"
+        required: true
+        default: "1"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: quest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Install SDK packages
+        run: sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+
+      - name: Install dependencies and sync Capacitor
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Restore signing key from secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.FIOREMATCH_QUEST_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.FIOREMATCH_QUEST_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.FIOREMATCH_QUEST_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" || { echo '::error::Secret FIOREMATCH_QUEST_KEYSTORE_BASE64 is missing'; exit 1; }
+          test -n "$KEYSTORE_PASSWORD" && test -n "$KEY_ALIAS"
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/fiorematch-quest.jks"
+          keytool -list -keystore "$RUNNER_TEMP/fiorematch-quest.jks" \
+            -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null
+
+      - name: Build signed release APK
+        working-directory: quest/android
+        env:
+          FM_KEYSTORE_PATH: ${{ runner.temp }}/fiorematch-quest.jks
+          FM_KEYSTORE_PASSWORD: ${{ secrets.FIOREMATCH_QUEST_KEYSTORE_PASSWORD }}
+          FM_KEY_ALIAS: ${{ secrets.FIOREMATCH_QUEST_KEY_ALIAS }}
+          FM_VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          apk=app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$apk" | grep -E "^package|targetSdkVersion"
+          mv "$apk" "$GITHUB_WORKSPACE/FioreMatch-Quest-${{ inputs.version_code }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FioreMatch-Quest-RELEASE
+          path: FioreMatch-Quest-*.apk
+          retention-days: 14
+          if-no-files-found: error

@@ -1,0 +1,17 @@
+{
+  "name": "fiorematch-quest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FioreMatch Meta Quest (Horizon OS) 2D panel shell",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "appId": "com.fiorematch.app",
+  "appName": "FioreMatch",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.fiorematch.com",
+    "errorPath": "error.html",
+    "androidScheme": "https",
+    "cleartext": false,
+    "allowNavigation": ["fiorematch.com", "www.fiorematch.com"]
+  },
+  "android": {
+    "path": "android",
+    "backgroundColor": "#fff5f7"
+  }
+}
