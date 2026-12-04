@@ -8,8 +8,9 @@ Bu depo uygulamanın **kaynak kodunu içermez**. Yalnızca derlenmiş paketler b
 | `FioreMatch-1.0-release.apk` | Doğrudan kurulum için APK (v2 imzalı) |
 | `fiorematch-steam.zip` | Steam mağaza görselleri ve metinleri |
 
-Canlı site (`www.fiorematch.com`) Vercel'de yayında. Bu depo GitHub Pages ile yayınlanmamalı:
-Pages, depodaki APK/AAB dosyalarını herkese açık indirilebilir hale getiriyordu.
+Canlı site (`www.fiorematch.com`) Vercel'de yayında. Bu depo GitHub Pages ile yayınlanmamalı.
+`CNAME` dosyası, `github.io` adresini Vercel'deki siteye yönlendirdiği için tutuluyor;
+`_config.yml` ise APK/AAB/ZIP dosyalarının ve `quest/` klasörünün Pages'e hiç kopyalanmamasını sağlıyor.
 
 ## Paket bilgileri (1.0)
 

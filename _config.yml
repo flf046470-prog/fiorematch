@@ -1,0 +1,7 @@
+# GitHub Pages must never publish the release binaries or the Quest project.
+exclude:
+  - "*.apk"
+  - "*.aab"
+  - "*.zip"
+  - quest
+  - README.md
